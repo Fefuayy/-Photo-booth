@@ -2,8 +2,8 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Photo Booth</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Blue Photo Booth</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
@@ -14,19 +14,33 @@
     <!-- หน้า 1: เลือกจำนวนรูป -->
     <section id="screen-template" class="screen">
       <header class="header">
-        <h1>📸 Photo Booth</h1>
+        <h1>Photo Booth</h1>
         <p>เลือกแบบจำนวนรูปที่ต้องการถ่าย</p>
       </header>
 
       <div class="template-grid">
         <button type="button" class="template-card" data-count="6" data-layout="2x3">
-          <div class="template-preview preview-2x3"></div>
-          <span>6 รูป (ซ้าย 3 ขวา 3)</span>
+          <div class="template-preview preview-2x3">
+            <span></span><span></span>
+            <span></span><span></span>
+            <span></span><span></span>
+          </div>
+          <div class="template-label">
+            <strong>6 รูป (2×3)</strong>
+            <small>ซ้าย 3 รูป · ขวา 3 รูป</small>
+          </div>
         </button>
 
         <button type="button" class="template-card" data-count="3" data-layout="1x3">
-          <div class="template-preview preview-1x3"></div>
-          <span>3 รูป (แนวตั้ง)</span>
+          <div class="template-preview preview-1x3">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="template-label">
+            <strong>3 รูป (1×3)</strong>
+            <small>เรียงแนวตั้ง 3 รูป</small>
+          </div>
         </button>
       </div>
     </section>
@@ -36,10 +50,12 @@
       <div class="camera-header">
         <button type="button" id="btn-back-template" class="btn-secondary">← เปลี่ยนแบบ</button>
         <div id="pose-message">เตรียมพร้อม!</div>
+        <button type="button" id="btn-switch-camera" class="btn-secondary">สลับกล้อง</button>
       </div>
 
       <div class="camera-wrapper">
-        <video id="video" autoplay playsinline></video>
+        <video id="video" autoplay playsinline muted></video>
+        <div id="camera-error" class="hidden"></div>
         <div id="countdown"></div>
         <div id="flash-effect"></div>
       </div>
@@ -58,21 +74,21 @@
       </div>
 
       <div class="filter-bar">
-        <button type="button" class="filter-btn active" data-filter="none">ปกติ</button>
-        <button type="button" class="filter-btn" data-filter="grayscale(100%)">ขาว-ดำ</button>
-        <button type="button" class="filter-btn" data-filter="sepia(60%)">วินเทจ</button>
-        <button type="button" class="filter-btn" data-filter="contrast(1.1) saturate(1.3)">สดใส</button>
-        <button type="button" class="filter-btn" data-filter="brightness(1.08) contrast(0.95) saturate(0.85)">เกาหลีฟุ้งๆ</button>
+        <button type="button" class="filter-btn active" data-filter="normal">ปกติ</button>
+        <button type="button" class="filter-btn" data-filter="bw">ขาว-ดำ</button>
+        <button type="button" class="filter-btn" data-filter="vintage">วินเทจ</button>
+        <button type="button" class="filter-btn" data-filter="cool">โทนฟ้า</button>
+        <button type="button" class="filter-btn" data-filter="bright">สดใส</button>
       </div>
 
       <div class="action-buttons">
-        <button type="button" id="btn-to-result" class="btn-primary">ถัดไป (รับรูป & QR Code) →</button>
+        <button type="button" id="btn-to-result" class="btn-primary">ถัดไป (รับรูป &amp; QR Code) →</button>
       </div>
     </section>
 
     <!-- หน้า 4: สรุปผล & QR Code -->
     <section id="screen-result" class="screen hidden">
-      <h2>ถ่ายเสร็จแล้ว! ✨</h2>
+      <h2>ถ่ายเสร็จแล้ว!</h2>
 
       <div class="result-layout">
         <div class="result-photo-box">
@@ -84,7 +100,7 @@
           <p id="qr-status">กำลังสร้าง QR Code...</p>
           <div id="qrcode-container"></div>
 
-          <div class="action-buttons">
+          <div class="action-buttons result-actions">
             <button type="button" id="btn-download" class="btn-primary">ดาวน์โหลดรูป (PNG)</button>
             <button type="button" id="btn-retake" class="btn-secondary">ถ่ายใหม่อีกรอบ</button>
           </div>
