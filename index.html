@@ -3,14 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Photo Booth</title>
+  <title>My Photo Booth</title>
+
   <!-- เชื่อมต่อไฟล์ตกแต่ง (style.css) ของเพื่อนคนที่ 2 -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- ไลบรารีสร้าง QR Code ฟรี (ให้เพื่อนคนที่ 3 เรียกใช้ใน script.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
   <main class="container">
-    <!-- พื้นที่สำหรับใส่โครงสร้างเว็บโฟโต้บูท -->
+
+    <!-- ==================== หน้า 1: เลือกเทมเพลต (กรอบรูป) ==================== -->
+    <section id="screen-template" class="screen">
+      <header class="header">
+        <h1>📸 Photo Booth</h1>
+        <p>เลือกกรอบรูปและจำนวนช็อตที่ต้องการถ่าย</p>
+      </header>
+
+      <div class="template-grid">
+        <button class="template-card" data-count="4" data-layout="1x4">
+          <div class="template-preview preview-1x4"></div>
+          <span>4 ช่องแนวตั้ง (1×4)</span>
+        </button>
+
+        <button class="template-card" data-count="6" data-layout="2x3">
+          <div class="template-preview preview-2x3"></div>
+          <span>6 ช่องตาราง (2×3)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 2: กล้องถ่ายรูป ==================== -->
+    <section id="screen-camera" class="screen hidden">
+      <div class="camera-header">
+        <button id="btn-back-template" class="btn-secondary">← เปลี่ยนกรอบ</button>
+        <div id="pose-message">เตรียมพร้อม!</div>
+      </div>
+
+      <div class="camera-wrapper">
+        <video id="video" autoplay playsinline></video>
+        <div id="countdown"></div>
+        <div id="flash-effect"></div>
+      </div>
+
+      <div class="camera-controls">
+        <button id="btn-start-shoot" class="btn-primary">เริ่มถ่ายรูป (นับถอยหลัง 10 วิ)</button>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 3: เลือกโทนภาพ (Filter) ==================== -->
+    <section id="screen-filter" class="screen hidden">
+      <h2>เลือกโทนสีภาพของคุณ</h2>
+
+      <div class="canvas-wrapper">
+        <canvas id="photo-canvas"></canvas>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="none">ปกติ</button>
+        <button class="filter-btn" data-filter="grayscale(100%)">ขาว-ดำ</button>
+        <button class="filter-btn" data-filter="sepia(60%)">วินเทจ</button>
+        <button class="filter-btn" data-filter="contrast(1.1) saturate(1.3)">สดใส</button>
+        <button class="filter-btn" data-filter="brightness(1.08) contrast(0.95) saturate(0.85)">เกาหลีฟุ้งๆ</button>
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-to-result" class="btn-primary">ถัดไป (รับรูป & QR Code) →</button>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 4: สรุปผล ดาวน์โหลด & QR Code ==================== -->
+    <section id="screen-result" class="screen hidden">
+      <h2>ถ่ายเสร็จแล้ว! ✨</h2>
+
+      <div class="result-layout">
+        <!-- ฝั่งซ้าย: แสดงรูปสุดท้าย -->
+        <div class="result-photo-box">
+          <img id="final-photo" alt="รูปถ่ายโฟโต้บูทของคุณ">
+        </div>
+
+        <!-- ฝั่งขวา: QR Code และปุ่มดาวน์โหลด -->
+        <div class="result-qr-box">
+          <h3>สแกนเพื่อรับรูปเข้ามือถือ</h3>
+          <p id="qr-status">กำลังสร้าง QR Code...</p>
+          <div id="qrcode-container"></div>
+
+          <div class="action-buttons">
+            <button id="btn-download" class="btn-primary">ดาวน์โหลดรูป (PNG)</button>
+            <button id="btn-retake" class="btn-secondary">ถ่ายใหม่อีกรอบ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- เชื่อมต่อไฟล์ระบบ (script.js) ของเพื่อนคนที่ 3 -->
