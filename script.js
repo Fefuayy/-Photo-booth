@@ -83,9 +83,7 @@ const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
           if (countdownEl) countdownEl.textContent = "";
           if (btnStartShoot) btnStartShoot.disabled = false;
 
-          // เปลี่ยนหน้าก่อนเลย ไม่ต้องรอกล้อง
           showScreen("camera");
-          // เปิดกล้องตามทันที
           startCamera();
         } catch (err) {
           alert("เกิดข้อผิดพลาดในการเปลี่ยนหน้า: " + err.message);
@@ -160,8 +158,8 @@ const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
         if (cameraErrorEl) {
           cameraErrorEl.innerHTML =
             `⚠️ ${reason}<br><br>` +
-            "1. กดอนุญาต (Allow) การใช้กล้องใน Safari<br>" +
-            "2. เช็กที่ การตั้งค่า > Safari > กล้อง > อนุญาต<br><br>" +
+            "1. กดอนุญาต (Allow) การใช้กล้องในเบราว์เซอร์<br>" +
+            "2. ปิดแอปอื่นที่เปิดกล้องค้างไว้ (เช่น Zoom, OBS, Line)<br><br>" +
             "<button type='button' id='btn-retry-cam' style='padding:10px 18px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;'>ลองเปิดกล้องอีกครั้ง</button>";
           cameraErrorEl.classList.remove("hidden");
 
@@ -200,6 +198,9 @@ const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
           const nextDevice = videoDevices[currentDeviceIndex];
           facingMode = facingMode === "user" ? "environment" : "user";
           await startCamera(nextDevice.deviceId);
+          if (poseMessageEl && nextDevice.label) {
+            poseMessageEl.textContent = `กำลังใช้: ${nextDevice.label}`;
+          }
         } else {
           facingMode = facingMode === "user" ? "environment" : "user";
           await startCamera();
