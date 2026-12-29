@@ -147,7 +147,7 @@ function drawComposite() {
   const photoH = 360;
 
   let cols = selectedLayout === "2x3" ? 2 : 1;
-  let rows = 3; // ทั้ง 2 แบบมี 3 แถวเท่ากัน
+  let rows = 3;
 
   canvas.width = padding * 2 + cols * photoW + (cols - 1) * gap;
   canvas.height = padding * 2 + rows * photoH + (rows - 1) * gap + footerHeight;
