@@ -1,6 +1,6 @@
 // ==================== ตั้งค่า QR Code ====================
 // นำ API Key จาก api.imgbb.com มาวางในเครื่องหมายคำพูดบรรทัดล่างนี้
-const IMGBB_API_KEY = "";
+const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
 
 let maxPhotos = 6;
 let selectedLayout = "2x3";
