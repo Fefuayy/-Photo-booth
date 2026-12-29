@@ -166,7 +166,7 @@ btnStartShoot.addEventListener("click", async () => {
   for (let i = 1; i <= maxPhotos; i++) {
     poseMessageEl.textContent = `กำลังถ่ายรูปที่ ${i} / ${maxPhotos}`;
 
-    for (let sec = 10; sec >= 1; sec--) {
+    for (let sec = 5; sec >= 1; sec--) {
       countdownEl.textContent = sec;
       await sleep(1000);
     }
