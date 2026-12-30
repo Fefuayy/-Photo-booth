@@ -3,252 +3,240 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Staff Print Station - ระบบปริ้นรูปเจ้าหน้าที่</title>
+  <title>Staff Print Station</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      background: #121212;
+      color: #ffffff;
       padding: 20px;
+      margin: 0;
     }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 20px;
-      padding: 28px;
-      width: 100%;
-      max-width: 520px;
+    h1 {
       text-align: center;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-    }
-    .hidden { display: none !important; }
-    h1 { font-size: 1.5rem; color: #60a5fa; margin-bottom: 8px; }
-    p { color: #94a3b8; font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5; }
-    input[type="password"], input[type="text"] {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #fff;
-      font-size: 1rem;
-      margin-bottom: 14px;
-      text-align: center;
-    }
-    .btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
       margin-bottom: 10px;
-      transition: opacity 0.15s;
     }
-    .btn:hover { opacity: 0.9; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-print { background: #16a34a; color: #fff; font-size: 1.15rem; margin-top: 10px; }
-    .btn-secondary { background: #334155; color: #f1f5f9; }
-    .drop-zone {
-      border: 2px dashed #475569;
-      border-radius: 14px;
-      padding: 20px;
-      margin: 14px 0;
-      cursor: pointer;
-      background: #0f172a;
-      color: #cbd5e1;
+    .subtitle {
+      text-align: center;
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 25px;
     }
-    .drop-zone:hover { border-color: #60a5fa; }
-    #preview-box {
-      margin: 16px 0;
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 8px;
-      display: inline-block;
-      max-width: 100%;
-    }
-    #print-img {
-      max-width: 100%;
-      max-height: 50vh;
-      display: block;
+
+    /* ตารางโชว์รูปเล็กๆ (Thumbnail) */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      max-width: 1000px;
       margin: 0 auto;
     }
-    .error-msg { color: #f87171; font-size: 0.9rem; margin-bottom: 10px; }
-    .divider { color: #64748b; font-size: 0.85rem; margin: 12px 0; }
+    .thumb-card {
+      background: #1e1e1e;
+      border: 2px solid #333;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .thumb-card:hover {
+      transform: scale(1.03);
+      border-color: #4caf50;
+    }
+    .thumb-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #000;
+    }
+    .thumb-time {
+      font-size: 12px;
+      color: #bbb;
+      margin-top: 6px;
+    }
 
-    /* ตั้งค่าหน้ากระดาษตอนปริ้น 4×6 นิ้ว */
+    /* หน้าต่างซูมรูปใหญ่ (Modal) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-box {
+      background: #1e1e1e;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      border: 1px solid #444;
+    }
+    .modal-box img {
+      max-width: 100%;
+      max-height: 60vh;
+      border-radius: 8px;
+      background: #000;
+      margin-bottom: 15px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .btn-print { background: #4caf50; color: white; }
+    .btn-delete { background: #f44336; color: white; }
+    .btn-close { background: #555; color: white; }
+
+    /* พื้นที่ซ่อนไว้สำหรับสั่งปริ้น 4x6 นิ้วแบบไร้ขอบ */
+    #printArea { display: none; }
+
     @media print {
       @page {
         size: 4in 6in;
         margin: 0;
       }
-      body {
-        background: #fff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        display: block !important;
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block;
+        position: fixed;
+        top: 0; left: 0;
+        width: 4in; height: 6in;
       }
-      .no-print { display: none !important; }
-      .card {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        max-width: 100% !important;
-      }
-      #preview-box {
-        padding: 0 !important;
-        margin: 0 !important;
-        border-radius: 0 !important;
-        display: block !important;
-      }
-      #print-img {
-        width: 100% !important;
-        height: auto !important;
-        max-height: 100vh !important;
-        display: block !important;
+      #printArea img {
+        width: 100%; height: 100%;
+        object-fit: contain;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- หน้า 1: ล็อกอินเจ้าหน้าที่ -->
-  <div id="login-screen" class="card no-print">
-    <h1>🔒 สำหรับเจ้าหน้าที่เท่านั้น</h1>
-    <p>กรุณากรอกรหัส PIN เพื่อเข้าสู่ระบบสั่งปริ้นรูป (4×6 นิ้ว)</p>
-    <div id="login-error" class="error-msg hidden">รหัส PIN ไม่ถูกต้องครับ</div>
-    <input type="password" id="pin-input" placeholder="กรอกรหัส PIN (เริ่มต้น: 1234)" maxlength="8" inputmode="numeric">
-    <button type="button" id="btn-login" class="btn btn-primary">เข้าสู่ระบบ</button>
+  <h1>🖨️ คิวปริ้นรูป (Staff Station)</h1>
+  <p class="subtitle">กดที่รูปเล็กเพื่อซูมดู สั่งปริ้น หรือลบออกจากฐานข้อมูล</p>
+
+  <div id="queueList" class="queue-grid">กำลังโหลดคิว...</div>
+
+  <!-- หน้าต่างซูมดูรูปใหญ่ -->
+  <div id="photoModal" class="modal-overlay" onclick="closeModalOnBg(event)">
+    <div class="modal-box">
+      <img id="modalImg" src="" alt="Zoom Photo">
+      <div class="modal-actions">
+        <button class="btn btn-print" onclick="printCurrentPhoto()">🖨️ สั่งปริ้น (4x6")</button>
+        <button class="btn btn-delete" onclick="deleteCurrentPhoto()">🗑️ ลบจากฐานข้อมูล</button>
+        <button class="btn btn-close" onclick="closeModal()">ปิด</button>
+      </div>
+    </div>
   </div>
 
-  <!-- หน้า 2: หน้าสั่งปริ้น -->
-  <div id="staff-screen" class="card hidden">
-    <div class="no-print">
-      <h1>🖨️ ระบบปริ้นรูปเจ้าหน้าที่</h1>
-      <p>ใส่ลิงก์รูปจากลูกค้า หรือเลือกไฟล์รูปเพื่อสั่งปริ้นลงกระดาษ 4×6 นิ้ว</p>
-
-      <input type="text" id="img-url-input" placeholder="วางลิงก์รูปภาพที่นี่ (เช่น จาก ImgBB / QR Code)">
-      <button type="button" id="btn-load-url" class="btn btn-primary">โหลดรูปจากลิงก์</button>
-
-      <div class="divider">— หรือ —</div>
-
-      <label class="drop-zone" for="file-input">
-        📂 กดเพื่อเลือกไฟล์รูปจากเครื่อง (PNG / JPG)
-        <input type="file" id="file-input" accept="image/*" class="hidden">
-      </label>
-
-      <div id="status-msg" class="error-msg hidden"></div>
-    </div>
-
-    <!-- พื้นที่แสดงรูปที่จะปริ้น -->
-    <div id="preview-box" class="hidden">
-      <img id="print-img" alt="รูปสำหรับปริ้น 4x6 นิ้ว">
-    </div>
-
-    <div class="no-print">
-      <button type="button" id="btn-print-now" class="btn btn-print hidden">🖨️ ปริ้นรูป (4×6 นิ้ว)</button>
-      <button type="button" id="btn-clear" class="btn btn-secondary hidden">ล้างรูป / รับคิวถัดไป</button>
-    </div>
+  <!-- พื้นที่สำหรับพิมพ์ -->
+  <div id="printArea">
+    <img id="printImg" src="" alt="Print Image">
   </div>
 
   <script>
-    // เปลี่ยนรหัส PIN เจ้าหน้าที่ตรงนี้ได้เลยครับ
-    const STAFF_PIN = "1234";
+    const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-    const loginScreen = document.getElementById("login-screen");
-    const staffScreen = document.getElementById("staff-screen");
-    const pinInput = document.getElementById("pin-input");
-    const btnLogin = document.getElementById("btn-login");
-    const loginError = document.getElementById("login-error");
+    let currentId = null;
+    let currentUrl = null;
 
-    const imgUrlInput = document.getElementById("img-url-input");
-    const btnLoadUrl = document.getElementById("btn-load-url");
-    const fileInput = document.getElementById("file-input");
-    const statusMsg = document.getElementById("status-msg");
-    const previewBox = document.getElementById("preview-box");
-    const printImg = document.getElementById("print-img");
-    const btnPrintNow = document.getElementById("btn-print-now");
-    const btnClear = document.getElementById("btn-clear");
+    // ดึงคิวจาก Firebase
+    async function loadQueue() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/queue.json`);
+        const data = await res.json();
+        const container = document.getElementById("queueList");
 
-    function showError(msg) {
-      statusMsg.textContent = msg;
-      statusMsg.classList.remove("hidden");
-    }
+        if (!data) {
+          container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; color: #888;'>ยังไม่มีรูปในคิวครับ</p>";
+          return;
+        }
 
-    function hideError() {
-      statusMsg.classList.add("hidden");
-    }
+        container.innerHTML = "";
+        const entries = Object.entries(data).reverse(); // ใหม่สุดอยู่หน้า
 
-    function showImage(src) {
-      hideError();
-      printImg.src = src;
-      previewBox.classList.remove("hidden");
-      btnPrintNow.classList.remove("hidden");
-      btnClear.classList.remove("hidden");
-    }
-
-    // ระบบล็อกอิน
-    function checkLogin() {
-      if (pinInput.value.trim() === STAFF_PIN) {
-        loginScreen.classList.add("hidden");
-        staffScreen.classList.remove("hidden");
-        loginError.classList.add("hidden");
-      } else {
-        loginError.classList.remove("hidden");
-        pinInput.value = "";
-        pinInput.focus();
+        for (const [id, item] of entries) {
+          const timeStr = new Date(item.timestamp).toLocaleTimeString('th-TH');
+          const card = document.createElement("div");
+          card.className = "thumb-card";
+          card.onclick = () => openModal(id, item.imageUrl);
+          card.innerHTML = `
+            <img src="${item.imageUrl}" alt="Photo">
+            <div class="thumb-time">${timeStr}</div>
+          `;
+          container.appendChild(card);
+        }
+      } catch (err) {
+        console.error("โหลดคิวไม่สำเร็จ:", err);
       }
     }
 
-    btnLogin.addEventListener("click", checkLogin);
-    pinInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") checkLogin();
-    });
+    // เปิดหน้าต่างซูม
+    function openModal(id, url) {
+      currentId = id;
+      currentUrl = url;
+      document.getElementById("modalImg").src = url;
+      document.getElementById("photoModal").classList.add("active");
+    }
 
-    // โหลดรูปจากลิงก์ URL
-    btnLoadUrl.addEventListener("click", () => {
-      const url = imgUrlInput.value.trim();
-      if (!url) {
-        showError("กรุณาวางลิงก์รูปภาพก่อนครับ");
-        return;
-      }
-      hideError();
-      showImage(url);
-    });
+    // ปิดหน้าต่างซูม
+    function closeModal() {
+      document.getElementById("photoModal").classList.remove("active");
+      currentId = null;
+      currentUrl = null;
+    }
 
-    // โหลดรูปจากไฟล์ในเครื่อง
-    fileInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        showImage(ev.target.result);
+    function closeModalOnBg(event) {
+      if (event.target.id === "photoModal") closeModal();
+    }
+
+    // สั่งปริ้น
+    function printCurrentPhoto() {
+      if (!currentUrl) return;
+      const printImg = document.getElementById("printImg");
+      printImg.src = currentUrl;
+      printImg.onload = () => {
+        window.print();
       };
-      reader.readAsDataURL(file);
-    });
+    }
 
-    // สั่งปริ้นรูป
-    btnPrintNow.addEventListener("click", () => {
-      window.print();
-    });
+    // ลบออกจากฐานข้อมูล Firebase
+    async function deleteCurrentPhoto() {
+      if (!currentId) return;
+      const confirmDelete = confirm("ต้องการลบรูปนี้ออกจากฐานข้อมูลใช่ไหม?");
+      if (!confirmDelete) return;
 
-    // ล้างรูปเพื่อรอคิวถัดไป
-    btnClear.addEventListener("click", () => {
-      printImg.src = "";
-      imgUrlInput.value = "";
-      fileInput.value = "";
-      previewBox.classList.add("hidden");
-      btnPrintNow.classList.add("hidden");
-      btnClear.classList.add("hidden");
-      hideError();
-    });
+      await fetch(`${FIREBASE_DB_URL}/queue/${currentId}.json`, {
+        method: "DELETE"
+      });
+      closeModal();
+      loadQueue();
+    }
+
+    // โหลดคิวทันทีและอัปเดตอัตโนมัติทุกๆ 3 วินาที
+    loadQueue();
+    setInterval(loadQueue, 3000);
   </script>
+
 </body>
 </html>
