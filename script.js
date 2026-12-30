@@ -1,5 +1,6 @@
-// ==================== ตั้งค่า QR Code ====================
+// ==================== ตั้งค่า QR Code & Firebase ====================
 const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
+const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 (function () {
   let maxPhotos = 6;
@@ -10,6 +11,28 @@ const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
   let facingMode = "user";
   let videoDevices = [];
   let currentDeviceIndex = 0;
+
+  // ฟังก์ชันส่งรูปเข้าคิว Firebase สำหรับหน้า Staff
+  async function sendToPrintQueue(imageUrl) {
+    try {
+      const response = await fetch(`${FIREBASE_DB_URL}/queue.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          imageUrl: imageUrl,
+          timestamp: Date.now(),
+          status: "pending"
+        })
+      });
+      if (response.ok) {
+        console.log("ส่งรูปเข้าคิวปริ้นเรียบร้อยแล้ว!");
+      } else {
+        console.error("ส่งรูปเข้าคิวไม่สำเร็จ");
+      }
+    } catch (error) {
+      console.error("เกิดข้อผิดพลาดในการส่งเข้าคิว Firebase:", error);
+    }
+  }
 
   function init() {
     const screens = {
@@ -411,6 +434,9 @@ const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
         const json = await res.json();
 
         if (json.success && json.data && json.data.url) {
+          // ส่งลิงก์รูปเข้าคิว Firebase ทันที!
+          sendToPrintQueue(json.data.url);
+
           qrStatusEl.textContent = "สแกน QR Code เพื่อเปิดและบันทึกรูปได้เลย!";
           new QRCode(qrContainer, {
             text: json.data.url,
