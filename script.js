@@ -183,7 +183,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
             `⚠️ ${reason}<br><br>` +
             "1. กดอนุญาต (Allow) การใช้กล้องในเบราว์เซอร์<br>" +
             "2. ปิดแอปอื่นที่เปิดกล้องค้างไว้ (เช่น Zoom, OBS, Line)<br><br>" +
-            "<button type='button' id='btn-retry-cam' style='padding:10px 18px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;'>ลองเปิดกล้องอีกครั้ง</button>";
+            "<button type='button' id='btn-retry-cam' style='padding:10px 18px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;'>ลองเปิดกล้องอีกครั้ง</button>";
           cameraErrorEl.classList.remove("hidden");
 
           const retryBtn = document.getElementById("btn-retry-cam");
@@ -318,29 +318,75 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       capturedPhotos.push(tempCanvas);
     }
 
-    // ==================== หน้า 3: วาดรวมรูป & ฟิลเตอร์ ====================
+    // ==================== หน้า 3: วาดรวมรูป & ฟิลเตอร์ 16 โทน ====================
     function applyPixelFilter(targetCtx, x, y, w, h, filterName) {
       if (filterName === "normal") return;
       const imgData = targetCtx.getImageData(x, y, w, h);
       const d = imgData.data;
 
       for (let i = 0; i < d.length; i += 4) {
-        const r = d[i], g = d[i + 1], b = d[i + 2];
+        let r = d[i], g = d[i + 1], b = d[i + 2];
+
         if (filterName === "bw") {
           const avg = 0.299 * r + 0.587 * g + 0.114 * b;
           d[i] = d[i + 1] = d[i + 2] = avg;
+        } else if (filterName === "bw-high") {
+          const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+          const v = Math.min(255, Math.max(0, (avg - 128) * 1.35 + 128));
+          d[i] = d[i + 1] = d[i + 2] = v;
+        } else if (filterName === "noir") {
+          const avg = 0.299 * r + 0.587 * g + 0.114 * b;
+          const v = Math.min(255, Math.max(0, (avg - 120) * 1.55 + 100));
+          d[i] = d[i + 1] = d[i + 2] = v;
         } else if (filterName === "vintage") {
           d[i] = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
           d[i + 1] = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
           d[i + 2] = Math.min(255, r * 0.272 + g * 0.534 + b * 0.131);
+        } else if (filterName === "film") {
+          d[i] = Math.min(255, r * 1.05 + 14);
+          d[i + 1] = Math.min(255, g * 1.02 + 12);
+          d[i + 2] = Math.min(255, b * 0.9 + 18);
+        } else if (filterName === "retro-green") {
+          d[i] = Math.max(0, r * 0.92 + 6);
+          d[i + 1] = Math.min(255, g * 1.04 + 10);
+          d[i + 2] = Math.max(0, b * 0.88 + 8);
+        } else if (filterName === "warm") {
+          d[i] = Math.min(255, r * 1.12 + 12);
+          d[i + 1] = Math.min(255, g * 1.03 + 4);
+          d[i + 2] = Math.max(0, b * 0.85);
+        } else if (filterName === "sunset") {
+          d[i] = Math.min(255, r * 1.18 + 18);
+          d[i + 1] = Math.min(255, g * 0.95 + 6);
+          d[i + 2] = Math.max(0, b * 0.78);
         } else if (filterName === "cool") {
           d[i] = Math.max(0, r * 0.92);
           d[i + 1] = Math.min(255, g * 1.02 + 5);
           d[i + 2] = Math.min(255, b * 1.15 + 18);
+        } else if (filterName === "cyber") {
+          d[i] = Math.max(0, r * 0.82);
+          d[i + 1] = Math.min(255, g * 1.05 + 8);
+          d[i + 2] = Math.min(255, b * 1.25 + 22);
         } else if (filterName === "bright") {
           d[i] = Math.min(255, r * 1.12 + 12);
           d[i + 1] = Math.min(255, g * 1.12 + 12);
           d[i + 2] = Math.min(255, b * 1.12 + 12);
+        } else if (filterName === "vivid") {
+          const avg = (r + g + b) / 3;
+          d[i] = Math.min(255, Math.max(0, avg + (r - avg) * 1.38));
+          d[i + 1] = Math.min(255, Math.max(0, avg + (g - avg) * 1.38));
+          d[i + 2] = Math.min(255, Math.max(0, avg + (b - avg) * 1.38));
+        } else if (filterName === "pink") {
+          d[i] = Math.min(255, r * 1.1 + 16);
+          d[i + 1] = Math.min(255, g * 0.96 + 6);
+          d[i + 2] = Math.min(255, b * 1.05 + 12);
+        } else if (filterName === "fade") {
+          d[i] = Math.min(255, r * 0.86 + 32);
+          d[i + 1] = Math.min(255, g * 0.88 + 30);
+          d[i + 2] = Math.min(255, b * 0.92 + 34);
+        } else if (filterName === "purple") {
+          d[i] = Math.min(255, r * 1.05 + 12);
+          d[i + 1] = Math.max(0, g * 0.9 + 4);
+          d[i + 2] = Math.min(255, b * 1.18 + 20);
         }
       }
       targetCtx.putImageData(imgData, x, y);
@@ -363,7 +409,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.strokeStyle = "#bfdbfe";
+      ctx.strokeStyle = "#d4d4d8";
       ctx.lineWidth = 6;
       ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
 
@@ -377,7 +423,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
         applyPixelFilter(ctx, x, y, photoW, photoH, currentFilter);
       });
 
-      ctx.fillStyle = "#1e3a8a";
+      ctx.fillStyle = "#18181b";
       ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.textAlign = "center";
       const today = new Date().toLocaleDateString("th-TH");
@@ -442,7 +488,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
             text: json.data.url,
             width: 180,
             height: 180,
-            colorDark: "#1e3a8a",
+            colorDark: "#18181b",
             colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.M,
           });
@@ -471,7 +517,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
           const win = window.open();
           if (win) {
             win.document.write(
-              `<title>บันทึกรูป</title><body style="margin:0;background:#0f172a;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;color:#fff;font-family:sans-serif;text-align:center;padding:16px;"><p>กดค้างที่รูปภาพแล้วเลือก "บันทึกลงแอปรูปภาพ"</p><img src="${dataUrl}" style="max-width:100%;border-radius:12px;"/></body>`
+              `<title>บันทึกรูป</title><body style="margin:0;background:#18181b;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;color:#fff;font-family:sans-serif;text-align:center;padding:16px;"><p>กดค้างที่รูปภาพแล้วเลือก "บันทึกลงแอปรูปภาพ"</p><img src="${dataUrl}" style="max-width:100%;border-radius:12px;"/></body>`
             );
             return;
           }
@@ -482,7 +528,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
           link.href = url;
-          link.download = `photobooth-${Date.now()}.png`;
+          link.download = `cw-photobooth-${Date.now()}.png`;
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
