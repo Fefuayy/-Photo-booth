@@ -2,17 +2,34 @@
 const IMGBB_API_KEY = "3401b2e1eaf84c52b7d50f3f398778ef";
 const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.firebasedatabase.app";
 
+// รายการโทนภาพ 14 โทน (ตัดโทนมืดซ้ำออก เหลือแค่ ขาว-ดำ)
+const FILTERS = [
+  { id: "normal", name: "ปกติ" },
+  { id: "bw", name: "ขาว-ดำ" },
+  { id: "vintage", name: "วินเทจ" },
+  { id: "film", name: "ฟิล์มเกาหลี" },
+  { id: "retro-green", name: "ฟิล์มเก่า" },
+  { id: "warm", name: "โทนอุ่น" },
+  { id: "sunset", name: "แสงเย็น" },
+  { id: "cool", name: "โทนฟ้า" },
+  { id: "cyber", name: "โทนเย็นเข้ม" },
+  { id: "bright", name: "สดใส" },
+  { id: "vivid", name: "สีสดจัด" },
+  { id: "pink", name: "ชมพูพาสเทล" },
+  { id: "fade", name: "ฟุ้งญี่ปุ่น" },
+  { id: "purple", name: "ม่วงดรีม" },
+];
+
 (function () {
   let maxPhotos = 6;
   let selectedLayout = "2x3";
-  let currentFilter = "normal";
+  let currentFilterIndex = 0;
   let capturedPhotos = [];
   let cameraStream = null;
   let facingMode = "user";
   let videoDevices = [];
   let currentDeviceIndex = 0;
 
-  // ฟังก์ชันส่งรูปเข้าคิว Firebase สำหรับหน้า Staff
   async function sendToPrintQueue(imageUrl) {
     try {
       const response = await fetch(`${FIREBASE_DB_URL}/queue.json`, {
@@ -26,8 +43,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       });
       if (response.ok) {
         console.log("ส่งรูปเข้าคิวปริ้นเรียบร้อยแล้ว!");
-      } else {
-        console.error("ส่งรูปเข้าคิวไม่สำเร็จ");
       }
     } catch (error) {
       console.error("เกิดข้อผิดพลาดในการส่งเข้าคิว Firebase:", error);
@@ -53,6 +68,12 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
 
     const canvas = document.getElementById("photo-canvas");
     const ctx = canvas ? canvas.getContext("2d") : null;
+    const swipeArea = document.getElementById("swipe-area");
+    const btnPrevFilter = document.getElementById("btn-prev-filter");
+    const btnNextFilter = document.getElementById("btn-next-filter");
+    const filterBadge = document.getElementById("current-filter-badge");
+    const btnToggleFilters = document.getElementById("btn-toggle-filters");
+    const filterStrip = document.getElementById("filter-strip");
     const btnToResult = document.getElementById("btn-to-result");
 
     const finalPhotoImg = document.getElementById("final-photo");
@@ -61,7 +82,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
     const btnDownload = document.getElementById("btn-download");
     const btnRetake = document.getElementById("btn-retake");
 
-    // บังคับตั้งค่าสำหรับ Safari (iOS / iPadOS)
     if (video) {
       video.setAttribute("autoplay", "");
       video.setAttribute("muted", "");
@@ -88,20 +108,17 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
     }
 
     // ==================== หน้า 1: เลือกเทมเพลต ====================
-    const templateCards = document.querySelectorAll(".template-card");
-    templateCards.forEach((card) => {
+    document.querySelectorAll(".template-card").forEach((card) => {
       card.addEventListener("click", function (e) {
         e.preventDefault();
         try {
           maxPhotos = parseInt(card.getAttribute("data-count"), 10) || 6;
           selectedLayout = card.getAttribute("data-layout") || "2x3";
           capturedPhotos = [];
-          currentFilter = "normal";
+          currentFilterIndex = 0;
 
-          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-          const normalBtn = document.querySelector('.filter-btn[data-filter="normal"]');
-          if (normalBtn) normalBtn.classList.add("active");
-
+          if (filterStrip) filterStrip.classList.add("hidden");
+          if (btnToggleFilters) btnToggleFilters.textContent = "🎨 เลือกโทนภาพ";
           if (poseMessageEl) poseMessageEl.textContent = `แบบ ${maxPhotos} รูป — กดปุ่มเริ่มถ่ายได้เลย!`;
           if (countdownEl) countdownEl.textContent = "";
           if (btnStartShoot) btnStartShoot.disabled = false;
@@ -114,7 +131,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       });
     });
 
-    // ==================== หน้า 2: ระบบกล้อง & เว็บแคม USB ====================
+    // ==================== หน้า 2: ระบบกล้อง ====================
     async function updateVideoDevices() {
       try {
         if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
@@ -166,7 +183,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
           break;
         } catch (err) {
           lastError = err;
-          console.warn("Camera attempt failed:", err);
         }
       }
 
@@ -177,7 +193,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
           else if (lastError.name === "NotFoundError") reason = "ไม่พบกล้องหรือเว็บแคมที่เชื่อมต่อ";
           else if (lastError.name === "NotReadableError") reason = "กล้องถูกใช้งานโดยแอปอื่นอยู่";
         }
-
         if (cameraErrorEl) {
           cameraErrorEl.innerHTML =
             `⚠️ ${reason}<br><br>` +
@@ -185,7 +200,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
             "2. ปิดแอปอื่นที่เปิดกล้องค้างไว้ (เช่น Zoom, OBS, Line)<br><br>" +
             "<button type='button' id='btn-retry-cam' style='padding:10px 18px;border:none;border-radius:10px;background:#dc2626;color:#fff;font-weight:600;cursor:pointer;'>ลองเปิดกล้องอีกครั้ง</button>";
           cameraErrorEl.classList.remove("hidden");
-
           const retryBtn = document.getElementById("btn-retry-cam");
           if (retryBtn) retryBtn.addEventListener("click", () => startCamera(deviceId));
         }
@@ -195,13 +209,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       cameraStream = stream;
       video.srcObject = stream;
       video.classList.toggle("mirror", facingMode === "user");
-
-      try {
-        await video.play();
-      } catch (err) {
-        console.warn("Video play warning:", err);
-      }
-
+      try { await video.play(); } catch (err) {}
       if (btnStartShoot) btnStartShoot.disabled = false;
       updateVideoDevices();
     }
@@ -244,7 +252,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
           alert("กำลังโหลดภาพจากกล้อง กรุณารอสักครู่แล้วกดใหม่ครับ");
           return;
         }
-
         btnStartShoot.disabled = true;
         if (btnBackTemplate) btnBackTemplate.disabled = true;
         if (btnSwitchCamera) btnSwitchCamera.disabled = true;
@@ -252,16 +259,13 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
 
         for (let i = 1; i <= maxPhotos; i++) {
           if (poseMessageEl) poseMessageEl.textContent = `กำลังถ่ายรูปที่ ${i} / ${maxPhotos}`;
-
           for (let sec = 5; sec >= 1; sec--) {
             if (countdownEl) countdownEl.textContent = sec;
             await sleep(1000);
           }
-
           if (countdownEl) countdownEl.textContent = "";
           triggerFlash();
           captureFrame();
-
           if (i < maxPhotos) {
             if (poseMessageEl) poseMessageEl.textContent = "แชะ! เปลี่ยนท่าเลย!";
             await sleep(2000);
@@ -270,11 +274,12 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
 
         if (poseMessageEl) poseMessageEl.textContent = "ถ่ายครบแล้ว! กำลังรวมรูป...";
         await sleep(500);
-
         stopCamera();
         if (btnBackTemplate) btnBackTemplate.disabled = false;
         if (btnSwitchCamera) btnSwitchCamera.disabled = false;
-        drawComposite();
+
+        buildFilterThumbnails();
+        setFilterIndex(0);
         showScreen("filter");
       });
     }
@@ -282,9 +287,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
     function triggerFlash() {
       if (!flashEl) return;
       flashEl.style.opacity = "1";
-      setTimeout(() => {
-        flashEl.style.opacity = "0";
-      }, 200);
+      setTimeout(() => { flashEl.style.opacity = "0"; }, 200);
     }
 
     function captureFrame() {
@@ -299,7 +302,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       const vh = video.videoHeight;
       const videoRatio = vw / vh;
       const targetRatio = targetW / targetH;
-
       let sx = 0, sy = 0, sw = vw, sh = vh;
       if (videoRatio > targetRatio) {
         sw = vh * targetRatio;
@@ -308,17 +310,15 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
         sh = vw / targetRatio;
         sy = (vh - sh) / 2;
       }
-
       if (facingMode === "user") {
         tCtx.translate(targetW, 0);
         tCtx.scale(-1, 1);
       }
       tCtx.drawImage(video, sx, sy, sw, sh, 0, 0, targetW, targetH);
-
       capturedPhotos.push(tempCanvas);
     }
 
-    // ==================== หน้า 3: วาดรวมรูป & ฟิลเตอร์ 16 โทน ====================
+    // ==================== หน้า 3: ฟิลเตอร์ ปัดซ้าย-ขวา & แถวตัวอย่าง ====================
     function applyPixelFilter(targetCtx, x, y, w, h, filterName) {
       if (filterName === "normal") return;
       const imgData = targetCtx.getImageData(x, y, w, h);
@@ -330,14 +330,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
         if (filterName === "bw") {
           const avg = 0.299 * r + 0.587 * g + 0.114 * b;
           d[i] = d[i + 1] = d[i + 2] = avg;
-        } else if (filterName === "bw-high") {
-          const avg = 0.299 * r + 0.587 * g + 0.114 * b;
-          const v = Math.min(255, Math.max(0, (avg - 128) * 1.35 + 128));
-          d[i] = d[i + 1] = d[i + 2] = v;
-        } else if (filterName === "noir") {
-          const avg = 0.299 * r + 0.587 * g + 0.114 * b;
-          const v = Math.min(255, Math.max(0, (avg - 120) * 1.55 + 100));
-          d[i] = d[i + 1] = d[i + 2] = v;
         } else if (filterName === "vintage") {
           d[i] = Math.min(255, r * 0.393 + g * 0.769 + b * 0.189);
           d[i + 1] = Math.min(255, r * 0.349 + g * 0.686 + b * 0.168);
@@ -394,6 +386,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
 
     function drawComposite() {
       if (!canvas || !ctx) return;
+      const filterObj = FILTERS[currentFilterIndex] || FILTERS[0];
       const padding = 24;
       const gap = 16;
       const footerHeight = 64;
@@ -418,9 +411,8 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
         const row = Math.floor(idx / cols);
         const x = padding + col * (photoW + gap);
         const y = padding + row * (photoH + gap);
-
         ctx.drawImage(photoCanvas, x, y, photoW, photoH);
-        applyPixelFilter(ctx, x, y, photoW, photoH, currentFilter);
+        applyPixelFilter(ctx, x, y, photoW, photoH, filterObj.id);
       });
 
       ctx.fillStyle = "#18181b";
@@ -430,14 +422,105 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       ctx.fillText(`CW PHOTO BOOTH  •  ${today}`, canvas.width / 2, canvas.height - 24);
     }
 
-    document.querySelectorAll(".filter-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.getAttribute("data-filter") || "normal";
-        drawComposite();
+    // สร้างภาพตัวอย่างเล็กๆ ของทุกโทนจากรูปแรกที่ถ่ายได้
+    function buildFilterThumbnails() {
+      if (!filterStrip || capturedPhotos.length === 0) return;
+      filterStrip.innerHTML = "";
+      const samplePhoto = capturedPhotos[0];
+      const thumbW = 120;
+      const thumbH = 90;
+
+      FILTERS.forEach((f, idx) => {
+        const tCanvas = document.createElement("canvas");
+        tCanvas.width = thumbW;
+        tCanvas.height = thumbH;
+        const tCtx = tCanvas.getContext("2d");
+        tCtx.drawImage(samplePhoto, 0, 0, thumbW, thumbH);
+        applyPixelFilter(tCtx, 0, 0, thumbW, thumbH, f.id);
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "filter-thumb-card" + (idx === currentFilterIndex ? " active" : "");
+        card.setAttribute("data-index", idx);
+
+        const img = document.createElement("img");
+        img.src = tCanvas.toDataURL("image/jpeg", 0.7);
+        img.alt = f.name;
+
+        const label = document.createElement("span");
+        label.textContent = f.name;
+
+        card.appendChild(img);
+        card.appendChild(label);
+        card.addEventListener("click", () => setFilterIndex(idx));
+        filterStrip.appendChild(card);
       });
-    });
+    }
+
+    function setFilterIndex(index) {
+      currentFilterIndex = (index + FILTERS.length) % FILTERS.length;
+      const filterObj = FILTERS[currentFilterIndex];
+      if (filterBadge) filterBadge.textContent = filterObj.name;
+      drawComposite();
+
+      if (filterStrip) {
+        const cards = filterStrip.querySelectorAll(".filter-thumb-card");
+        cards.forEach((c, i) => {
+          c.classList.toggle("active", i === currentFilterIndex);
+        });
+        const activeCard = cards[currentFilterIndex];
+        if (activeCard && !filterStrip.classList.contains("hidden")) {
+          activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+        }
+      }
+    }
+
+    if (btnPrevFilter) {
+      btnPrevFilter.addEventListener("click", () => setFilterIndex(currentFilterIndex - 1));
+    }
+    if (btnNextFilter) {
+      btnNextFilter.addEventListener("click", () => setFilterIndex(currentFilterIndex + 1));
+    }
+
+    // ปุ่มเปิด-ปิดแถวภาพตัวอย่างโทน
+    if (btnToggleFilters && filterStrip) {
+      btnToggleFilters.addEventListener("click", () => {
+        const isHidden = filterStrip.classList.toggle("hidden");
+        btnToggleFilters.textContent = isHidden ? "🎨 เลือกโทนภาพ" : "✕ ซ่อนแถบโทนภาพ";
+      });
+    }
+
+    // ระบบปัดซ้าย-ขวา (Touch & Mouse Drag)
+    if (swipeArea) {
+      let startX = 0;
+      let isDragging = false;
+
+      swipeArea.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches.length === 1) startX = e.touches[0].clientX;
+      }, { passive: true });
+
+      swipeArea.addEventListener("touchend", (e) => {
+        if (e.changedTouches && e.changedTouches.length === 1) {
+          const diff = e.changedTouches[0].clientX - startX;
+          if (Math.abs(diff) > 40) {
+            setFilterIndex(diff < 0 ? currentFilterIndex + 1 : currentFilterIndex - 1);
+          }
+        }
+      }, { passive: true });
+
+      swipeArea.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        startX = e.clientX;
+      });
+      window.addEventListener("mouseup", (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const diff = e.clientX - startX;
+        if (Math.abs(diff) > 40) {
+          setFilterIndex(diff < 0 ? currentFilterIndex + 1 : currentFilterIndex - 1);
+        }
+      });
+    }
 
     // ==================== หน้า 4: สรุปผล ดาวน์โหลด & QR Code ====================
     if (btnToResult) {
@@ -460,7 +543,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       }
 
       qrStatusEl.textContent = "กำลังอัปโหลดรูปเพื่อสร้าง QR Code...";
-
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 15000);
 
@@ -478,11 +560,8 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
         clearTimeout(timeoutId);
 
         const json = await res.json();
-
         if (json.success && json.data && json.data.url) {
-          // ส่งลิงก์รูปเข้าคิว Firebase ทันที!
           sendToPrintQueue(json.data.url);
-
           qrStatusEl.textContent = "สแกน QR Code เพื่อเปิดและบันทึกรูปได้เลย!";
           new QRCode(qrContainer, {
             text: json.data.url,
@@ -498,7 +577,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
         }
       } catch (err) {
         clearTimeout(timeoutId);
-        console.error("Upload error:", err);
         if (err.name === "AbortError") {
           qrStatusEl.textContent = "อัปโหลดใช้เวลานานเกินไป กดดาวน์โหลดแทนได้เลยครับ";
         } else {
@@ -512,7 +590,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
         if (!canvas) return;
         const dataUrl = canvas.toDataURL("image/png");
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-
         if (isIOS) {
           const win = window.open();
           if (win) {
@@ -522,7 +599,6 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
             return;
           }
         }
-
         canvas.toBlob((blob) => {
           if (!blob) return;
           const url = URL.createObjectURL(blob);
