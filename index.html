@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>CW Photo Booth</title>
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=8">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
@@ -65,34 +65,29 @@
       </div>
     </section>
 
-    <!-- หน้า 3: เลือกโทนภาพ -->
+    <!-- หน้า 3: เลือกโทนภาพ (ปัดซ้าย-ขวา + แถวรูปตัวอย่าง) -->
     <section id="screen-filter" class="screen hidden">
       <h2>เลือกโทนสีภาพของคุณ</h2>
 
-      <div class="canvas-wrapper">
-        <canvas id="photo-canvas"></canvas>
+      <div class="filter-stage">
+        <button type="button" id="btn-prev-filter" class="swipe-nav-btn" aria-label="โทนก่อนหน้า">‹</button>
+        <div class="canvas-wrapper" id="swipe-area">
+          <canvas id="photo-canvas"></canvas>
+          <div id="current-filter-badge" class="filter-badge">ปกติ</div>
+        </div>
+        <button type="button" id="btn-next-filter" class="swipe-nav-btn" aria-label="โทนถัดไป">›</button>
       </div>
 
-      <div class="filter-bar">
-        <button type="button" class="filter-btn active" data-filter="normal">ปกติ</button>
-        <button type="button" class="filter-btn" data-filter="bw">ขาว-ดำ</button>
-        <button type="button" class="filter-btn" data-filter="bw-high">ขาว-ดำ เข้ม</button>
-        <button type="button" class="filter-btn" data-filter="noir">นัวร์</button>
-        <button type="button" class="filter-btn" data-filter="vintage">วินเทจ</button>
-        <button type="button" class="filter-btn" data-filter="film">ฟิล์มเกาหลี</button>
-        <button type="button" class="filter-btn" data-filter="retro-green">ฟิล์มเก่า</button>
-        <button type="button" class="filter-btn" data-filter="warm">โทนอุ่น</button>
-        <button type="button" class="filter-btn" data-filter="sunset">แสงเย็น</button>
-        <button type="button" class="filter-btn" data-filter="cool">โทนฟ้า</button>
-        <button type="button" class="filter-btn" data-filter="cyber">โทนเย็นเข้ม</button>
-        <button type="button" class="filter-btn" data-filter="bright">สดใส</button>
-        <button type="button" class="filter-btn" data-filter="vivid">สีสดจัด</button>
-        <button type="button" class="filter-btn" data-filter="pink">ชมพูพาสเทล</button>
-        <button type="button" class="filter-btn" data-filter="fade">ฟุ้งญี่ปุ่น</button>
-        <button type="button" class="filter-btn" data-filter="purple">ม่วงดรีม</button>
+      <p class="swipe-hint">← ปัดซ้าย-ขวาที่รูปเพื่อเปลี่ยนโทน →</p>
+
+      <div class="filter-toggle-wrap">
+        <button type="button" id="btn-toggle-filters" class="btn-secondary">🎨 เลือกโทนภาพ</button>
       </div>
 
-      <div class="action-buttons">
+      <!-- แถวภาพตัวอย่างเล็กๆ เลื่อนได้ (ซ่อนไว้ก่อน กดปุ่มแล้วค่อยเปิด) -->
+      <div id="filter-strip" class="filter-strip hidden"></div>
+
+      <div class="action-buttons" style="margin-top: 20px;">
         <button type="button" id="btn-to-result" class="btn-primary">ถัดไป (รับรูป &amp; QR Code) →</button>
       </div>
     </section>
@@ -121,6 +116,6 @@
 
   </main>
 
-  <script src="./script.js?v=10"></script>
+  <script src="./script.js?v=11"></script>
 </body>
 </html>
