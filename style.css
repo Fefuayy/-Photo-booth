@@ -1,4 +1,4 @@
-/* ==================== สไตล์: Gray & Red Editorial Studio ==================== */
+/* ==================== สไตล์: Gray & Red Editorial Studio (Fit-Screen Responsive) ==================== */
 :root {
   --bg-gray: #e4e4e7;
   --card-white: #f4f4f5;
@@ -19,35 +19,47 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Prompt", sans-serif;
   background-color: var(--bg-gray);
   background-image: radial-gradient(#a1a1aa 1.2px, transparent 1.2px);
   background-size: 20px 20px;
   color: var(--ink);
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 24px 16px;
+  padding: 16px;
 }
 
 .hidden {
   display: none !important;
 }
 
+/* ==================== กล่องหลัก ขยายเต็มตาขึ้นบน iPad / คอม ==================== */
 .container {
   width: 100%;
-  max-width: 880px;
+  max-width: 1180px;
+  max-height: calc(100dvh - 32px);
   background: var(--card-white);
   border: var(--border-thick);
   border-radius: 20px;
-  padding: 40px 30px;
+  padding: 28px 32px;
   box-shadow: 10px 10px 0px var(--ink);
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
 }
 
 .screen {
+  width: 100%;
   animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -56,14 +68,15 @@ body {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+/* ==================== หัวข้อ ==================== */
 .header h1 {
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
   font-weight: 900;
   letter-spacing: -0.04em;
   text-transform: uppercase;
   color: var(--ink);
   line-height: 1;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .header p {
@@ -72,26 +85,27 @@ body {
   color: var(--accent);
   font-weight: 700;
   font-size: 0.95rem;
-  padding: 6px 16px;
+  padding: 6px 18px;
   border-radius: 999px;
   border: 2px solid var(--ink);
-  margin-bottom: 36px;
+  margin-bottom: 28px;
 }
 
 #screen-filter h2,
 #screen-result h2 {
-  font-size: 1.8rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
   font-weight: 900;
   letter-spacing: -0.02em;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   color: var(--ink);
 }
 
+/* ==================== หน้า 1: เลือกเทมเพลต ==================== */
 .template-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 24px;
-  max-width: 600px;
+  max-width: 720px;
   margin: 0 auto;
 }
 
@@ -104,7 +118,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
   color: var(--ink);
   box-shadow: var(--shadow-hard);
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
@@ -132,13 +146,13 @@ body {
 }
 
 .preview-2x3 {
-  grid-template-columns: repeat(2, 46px);
-  grid-template-rows: repeat(3, 34px);
+  grid-template-columns: repeat(2, 54px);
+  grid-template-rows: repeat(3, 40px);
 }
 
 .preview-1x3 {
-  grid-template-columns: 64px;
-  grid-template-rows: repeat(3, 38px);
+  grid-template-columns: 74px;
+  grid-template-rows: repeat(3, 44px);
 }
 
 .template-preview span {
@@ -149,7 +163,7 @@ body {
 
 .template-label strong {
   display: block;
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 800;
   margin-bottom: 4px;
 }
@@ -157,15 +171,16 @@ body {
 .template-label small {
   color: var(--muted);
   font-weight: 500;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
+/* ==================== หน้า 2: กล้องถ่ายรูป ==================== */
 .camera-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
 }
 
@@ -184,9 +199,9 @@ body {
 .camera-wrapper {
   position: relative;
   width: 100%;
-  max-width: 660px;
+  max-width: min(820px, 72vh);
   aspect-ratio: 4 / 3;
-  margin: 0 auto 24px;
+  margin: 0 auto 16px;
   background: var(--ink);
   border-radius: 14px;
   overflow: hidden;
@@ -249,6 +264,7 @@ body {
   justify-content: center;
 }
 
+/* ==================== ปุ่มต่างๆ ==================== */
 .btn-primary,
 .btn-secondary {
   font-family: inherit;
@@ -267,8 +283,8 @@ body {
 .btn-primary {
   background: var(--accent);
   color: #ffffff;
-  padding: 15px 30px;
-  font-size: 1.05rem;
+  padding: 13px 28px;
+  font-size: 1.02rem;
   box-shadow: var(--shadow-hard-sm);
 }
 
@@ -309,12 +325,21 @@ body {
   box-shadow: 0px 0px 0px var(--ink);
 }
 
+/* ==================== หน้า 3: เลือกโทนภาพ (จัดพอดีจอ ไม่ต้องเลื่อน) ==================== */
+#screen-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
 .filter-stage {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-bottom: 10px;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 8px;
 }
 
 .canvas-wrapper {
@@ -334,8 +359,9 @@ body {
 
 #photo-canvas {
   max-width: 100%;
+  width: auto;
   height: auto;
-  max-height: 55vh;
+  max-height: 62dvh;
   border: var(--border-thick);
   border-radius: 10px;
   box-shadow: var(--shadow-hard);
@@ -345,14 +371,14 @@ body {
 
 .filter-badge {
   position: absolute;
-  top: 12px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(24, 24, 27, 0.86);
+  background: rgba(24, 24, 27, 0.88);
   color: #ffffff;
   font-size: 0.88rem;
   font-weight: 800;
-  padding: 5px 14px;
+  padding: 4px 14px;
   border-radius: 999px;
   border: 1.5px solid #ffffff;
   pointer-events: none;
@@ -360,14 +386,14 @@ body {
 }
 
 .swipe-nav-btn {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
   border-radius: 50%;
   border: var(--border-thick);
   background: #ffffff;
   color: var(--ink);
-  font-size: 1.7rem;
+  font-size: 1.8rem;
   font-weight: 900;
   line-height: 1;
   display: inline-flex;
@@ -388,23 +414,24 @@ body {
 }
 
 .swipe-hint {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--muted);
   font-weight: 600;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .filter-toggle-wrap {
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 
 .filter-strip {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   overflow-x: auto;
-  padding: 12px 6px 14px;
+  padding: 8px 6px 10px;
   margin: 0 auto;
-  max-width: 100%;
+  width: 100%;
+  max-width: 960px;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
 }
@@ -420,30 +447,30 @@ body {
 
 .filter-thumb-card {
   flex: 0 0 auto;
-  width: 82px;
+  width: 80px;
   background: #ffffff;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  padding: 5px;
+  padding: 4px;
   cursor: pointer;
   scroll-snap-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .filter-thumb-card img {
   width: 100%;
-  height: 54px;
+  height: 50px;
   object-fit: cover;
   border-radius: 5px;
   display: block;
 }
 
 .filter-thumb-card span {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
@@ -456,19 +483,35 @@ body {
   border-color: var(--accent);
   background: var(--accent-soft);
   box-shadow: 3px 3px 0px var(--accent);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
+#screen-filter .action-buttons {
+  margin-top: 12px !important;
+}
+
+/* ==================== หน้า 4: สรุปผล & QR Code ==================== */
 .result-layout {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: 1.25fr 1fr;
   gap: 28px;
+  align-items: center;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.result-photo-box {
+  display: flex;
+  justify-content: center;
   align-items: center;
 }
 
 .result-photo-box img {
   max-width: 100%;
-  max-height: 62vh;
+  max-height: 72dvh;
+  width: auto;
+  height: auto;
   border: var(--border-thick);
   border-radius: 10px;
   box-shadow: var(--shadow-hard);
@@ -479,7 +522,7 @@ body {
   background: #ffffff;
   border: var(--border-thick);
   border-radius: 16px;
-  padding: 28px 22px;
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -489,7 +532,7 @@ body {
 
 .result-qr-box h3 {
   color: var(--ink);
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 900;
 }
 
@@ -517,9 +560,9 @@ body {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 260px;
-  gap: 12px;
-  margin-top: 8px;
+  max-width: 280px;
+  gap: 10px;
+  margin-top: 6px;
 }
 
 .result-actions .btn-primary,
@@ -527,10 +570,77 @@ body {
   width: 100%;
 }
 
-@media (max-width: 640px) {
+/* ==================== จอใหญ่ (iPad แนวนอน & คอมพิวเตอร์): จัดหน้า 3 เป็น ซ้าย-ขวา เต็มตา ==================== */
+@media (min-width: 820px) {
+  #screen-filter {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    grid-template-rows: auto auto auto auto auto;
+    column-gap: 32px;
+    row-gap: 12px;
+    align-items: center;
+    text-align: left;
+  }
+
+  #screen-filter h2 {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 4px;
+    align-self: end;
+  }
+
+  .filter-stage {
+    grid-column: 1;
+    grid-row: 1 / 6;
+    margin-bottom: 0;
+  }
+
+  #photo-canvas {
+    max-height: 74dvh;
+  }
+
+  .swipe-hint {
+    grid-column: 2;
+    grid-row: 2;
+    margin-bottom: 4px;
+  }
+
+  .filter-toggle-wrap {
+    grid-column: 2;
+    grid-row: 3;
+    margin-bottom: 0;
+  }
+
+  .filter-strip {
+    grid-column: 2;
+    grid-row: 4;
+    margin: 0;
+    max-width: 100%;
+  }
+
+  #screen-filter .action-buttons {
+    grid-column: 2;
+    grid-row: 5;
+    margin-top: 8px !important;
+    align-self: start;
+  }
+
+  #screen-filter .btn-primary {
+    width: 100%;
+  }
+}
+
+/* ==================== จอมือถือ: กระชับพอดีจอ ไม่ต้องเลื่อนเยอะ ==================== */
+@media (max-width: 819px) {
+  body {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
   .container {
-    padding: 24px 14px;
-    box-shadow: 6px 6px 0px var(--ink);
+    padding: 18px 12px;
+    max-height: none;
+    box-shadow: 5px 5px 0px var(--ink);
   }
 
   .camera-header {
@@ -542,6 +652,10 @@ body {
     width: 100%;
   }
 
+  #photo-canvas {
+    max-height: 52dvh;
+  }
+
   .swipe-nav-btn {
     width: 36px;
     height: 36px;
@@ -550,5 +664,18 @@ body {
 
   .filter-stage {
     gap: 8px;
+  }
+
+  .result-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .result-photo-box img {
+    max-height: 52dvh;
+  }
+
+  .result-qr-box {
+    padding: 20px 16px;
   }
 }
