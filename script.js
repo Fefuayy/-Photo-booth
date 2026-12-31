@@ -381,7 +381,7 @@ const FIREBASE_DB_URL = "https://photobooth-8f06b-default-rtdb.asia-southeast1.f
       ctx.font = "bold 22px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.textAlign = "center";
       const today = new Date().toLocaleDateString("th-TH");
-      ctx.fillText(`BLUE PHOTO BOOTH  •  ${today}`, canvas.width / 2, canvas.height - 24);
+      ctx.fillText(`CW PHOTO BOOTH  •  ${today}`, canvas.width / 2, canvas.height - 24);
     }
 
     document.querySelectorAll(".filter-btn").forEach((btn) => {
