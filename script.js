@@ -111,23 +111,19 @@ const FILTERS = [
     document.querySelectorAll(".template-card").forEach((card) => {
       card.addEventListener("click", function (e) {
         e.preventDefault();
-        try {
-          maxPhotos = parseInt(card.getAttribute("data-count"), 10) || 6;
-          selectedLayout = card.getAttribute("data-layout") || "2x3";
-          capturedPhotos = [];
-          currentFilterIndex = 0;
+        maxPhotos = parseInt(card.getAttribute("data-count"), 10) || 6;
+        selectedLayout = card.getAttribute("data-layout") || "2x3";
+        capturedPhotos = [];
+        currentFilterIndex = 0;
 
-          if (filterStrip) filterStrip.classList.add("hidden");
-          if (btnToggleFilters) btnToggleFilters.textContent = "🎨 เลือกโทนภาพ";
-          if (poseMessageEl) poseMessageEl.textContent = `แบบ ${maxPhotos} รูป — กดปุ่มเริ่มถ่ายได้เลย!`;
-          if (countdownEl) countdownEl.textContent = "";
-          if (btnStartShoot) btnStartShoot.disabled = false;
+        if (filterStrip) filterStrip.classList.add("hidden");
+        if (btnToggleFilters) btnToggleFilters.textContent = "🎨 เลือกโทนภาพ";
+        if (poseMessageEl) poseMessageEl.textContent = `แบบ ${maxPhotos} รูป — กดปุ่มเริ่มถ่ายได้เลย!`;
+        if (countdownEl) countdownEl.textContent = "";
+        if (btnStartShoot) btnStartShoot.disabled = false;
 
-          showScreen("camera");
-          startCamera();
-        } catch (err) {
-          alert("เกิดข้อผิดพลาดในการเปลี่ยนหน้า: " + err.message);
-        }
+        showScreen("camera");
+        startCamera();
       });
     });
 
@@ -318,7 +314,7 @@ const FILTERS = [
       capturedPhotos.push(tempCanvas);
     }
 
-    // ==================== หน้า 3: ฟิลเตอร์ 14 โทนใหม่ ปัดซ้าย-ขวา & แถวตัวอย่าง ====================
+    // ==================== หน้า 3: ฟิลเตอร์ 14 โทน ปัดซ้าย-ขวา & แถวตัวอย่าง ====================
     function applyPixelFilter(targetCtx, x, y, w, h, filterName) {
       if (filterName === "normal") return;
       const imgData = targetCtx.getImageData(x, y, w, h);
